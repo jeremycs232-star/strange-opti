@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>STRANGE OPTI — optimizador portátil para Windows</title>
+<meta name="application-name" content="STRANGE OPTI">
+<meta name="apple-mobile-web-app-title" content="STRANGE OPTI">
+<meta name="theme-color" content="#000000">
+<meta name="description" content="STRANGE OPTI: optimizador portátil de Windows con limpieza revisable, gestión de apps, RAM, Gaming y recomendaciones. Descargá el ZIP oficial desde esta página.">
+<meta property="og:title" content="STRANGE OPTI — optimizador portátil para Windows">
+<meta property="og:description" content="Limpieza revisable, recomendaciones y herramientas Gaming con estética minimalista OLED. Descarga directa del ZIP portable.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='1' y='1' width='62' height='62' rx='13' fill='%23000' stroke='%23232323' stroke-width='1.5'/%3E%3Ctext x='32' y='47' font-family='Arial,Helvetica,sans-serif' font-size='48' font-weight='700' fill='%23fff' text-anchor='middle'%3ES%3C/text%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#000000; --side:#050506; --card:#0b0b0e; --card2:#131317; --row:#08080a;
+    --line:#1e1e24; --text:#f2f4f7; --muted:#848c98;
+    --accent:#f2f4f7; --accent-dim:#222226;
+    --ok:#68d391; --warn:#f6ad55; --danger:#fc8181;
+    --side-w:224px;
+    --ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='1' y='1' width='62' height='62' rx='13' fill='%23000' stroke='%23232323' stroke-width='1.5'/%3E%3Ctext x='32' y='47' font-family='Arial,Helvetica,sans-serif' font-size='48' font-weight='700' fill='%23fff' text-anchor='middle'%3ES%3C/text%3E%3C/svg%3E");
+  }
+  .brand-ico{display:inline-block;flex:none;width:30px;height:30px;background-image:var(--ico);background-size:cover;background-repeat:no-repeat}
+  .brand-ico.sm{width:24px;height:24px}
+  .brand-ico.lg{width:62px;height:62px}
+  .hero-brand{display:flex;align-items:center;gap:20px;margin-bottom:22px}
+  .hero-brand h1{margin:0}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Segoe UI",-apple-system,BlinkMacSystemFont,Roboto,sans-serif;font-size:14px;line-height:1.6;-webkit-font-smoothing:antialiased}
+  ::selection{background:var(--accent-dim);color:var(--text)}
+  a{color:inherit;text-decoration:none}
+  button{font-family:inherit;cursor:pointer}
+  ::-webkit-scrollbar{width:9px;height:9px}
+  ::-webkit-scrollbar-track{background:var(--bg)}
+  ::-webkit-scrollbar-thumb{background:#1b1b21;border-radius:6px}
+  ::-webkit-scrollbar-thumb:hover{background:#2a2a32}
+
+  /* Sidebar retraíble, igual que la app */
+  .side{position:fixed;top:0;left:0;bottom:0;width:var(--side-w);background:var(--side);border-right:1px solid var(--line);z-index:20;transition:width .22s ease;display:flex;flex-direction:column;overflow:hidden}
+  body.collapsed{--side-w:56px}
+  .side-head{height:64px;display:flex;align-items:center;gap:10px;padding:0 16px;border-bottom:1px solid var(--line);white-space:nowrap;flex:none}
+  .logo-mark{width:30px;height:30px;flex:none;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;font-size:17px;color:var(--text)}
+  .logo-txt{font-weight:600;font-size:15px;letter-spacing:.5px}
+  .toggle{margin-left:auto;width:28px;height:28px;flex:none;border:1px solid var(--line);background:var(--card);color:var(--muted);font-size:16px;line-height:1;display:grid;place-items:center}
+  .toggle:hover{color:var(--text);background:var(--card2)}
+  .nav{padding:16px 10px;display:flex;flex-direction:column;gap:3px;flex:1;overflow:auto}
+  .nav a{display:flex;align-items:center;gap:12px;height:40px;padding:0 12px;color:var(--muted);border-radius:2px;white-space:nowrap;font-size:13px;transition:background .15s,color .15s}
+  .nav a span.g{width:20px;text-align:center;font-size:15px;flex:none}
+  .nav a:hover,.nav a.active{background:var(--card2);color:var(--text)}
+  .side-foot{padding:16px;border-top:1px solid var(--line);color:var(--muted);font-size:11px;white-space:nowrap}
+  body.collapsed .logo-txt,body.collapsed .nav a span.l,body.collapsed .side-foot span{display:none}
+  body.collapsed .nav a{justify-content:center;padding:0}
+  body.collapsed .toggle{position:absolute;right:10px}
+
+  .wrap{margin-left:var(--side-w);transition:margin-left .22s ease;min-height:100vh}
+  .topbar{height:64px;position:sticky;top:0;z-index:10;backdrop-filter:blur(12px);background:rgba(0,0,0,.88);border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 44px;gap:16px}
+  .topbar .crumb{font-size:12px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+  .topbar .crumb b{color:var(--text);font-weight:600}
+  .topbar .spacer{flex:1}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:38px;padding:0 20px;border:1px solid transparent;font-size:13px;font-weight:600;white-space:nowrap;transition:transform .12s,background .15s,border-color .15s,opacity .15s}
+  .btn:hover{transform:translateY(-1px)}
+  .btn:active{transform:translateY(0)}
+  .btn-primary{background:var(--accent);color:var(--bg)}
+  .btn-primary:hover{background:#fff}
+  .btn-danger{background:var(--danger);color:var(--bg)}
+  .btn-danger:hover{background:#ff9b9b}
+  .btn-ghost{background:var(--card);color:var(--text);border-color:var(--line)}
+  .btn-ghost:hover{background:var(--card2);border-color:#33333c}
+  .btn-sm{height:32px;padding:0 14px;font-size:12px}
+
+  main{max-width:1120px;margin:0 auto;padding:56px 44px 100px}
+  section{scroll-margin-top:90px;margin-bottom:88px}
+  .eyebrow{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0 0 18px}
+  h1{font-size:clamp(42px,6vw,74px);line-height:1.02;letter-spacing:-2.5px;margin:0 0 22px;font-weight:600}
+  h2{font-size:28px;letter-spacing:-.6px;margin:0 0 10px;font-weight:600}
+  h3{font-size:15px;margin:0 0 8px;font-weight:600}
+  p.lead{font-size:17px;color:var(--muted);max-width:640px;margin:0 0 30px;line-height:1.65}
+  p.sub{color:var(--muted);margin:0 0 28px;max-width:680px}
+  .actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+  .hero-download{max-width:690px;margin:34px auto 0;padding:28px;text-align:center;background:linear-gradient(145deg,#0d0d11,#050506);border:1px solid var(--line)}
+  .download-kicker{font-size:10px;letter-spacing:.18em;color:var(--muted);margin-bottom:15px}
+  .btn-download{height:52px;padding:0 28px;font-size:15px}
+  .download-alt{margin-top:13px;color:var(--muted);font-size:12px}
+  .download-alt a,.hero-links a{color:var(--text);text-decoration:underline;text-underline-offset:3px}
+  .hero-links{display:flex;justify-content:center;gap:22px;margin-top:22px;font-size:12px;color:var(--muted)}
+  .compare-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .compare-card{background:var(--card);border:1px solid var(--line);padding:22px;min-height:250px}
+  .compare-card.after{border-color:#42424a}
+  .compare-label{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;color:var(--muted);font-size:11px;letter-spacing:.12em;text-transform:uppercase}
+  .compare-state{font-size:10px;padding:3px 8px;border:1px solid var(--line);color:var(--muted)}
+  .compare-line{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:13px}
+  .compare-line .symbol{width:24px;color:var(--muted);font-size:16px;text-align:center}
+  .compare-card.after .compare-line .symbol{color:var(--ok)}
+  .compare-foot{margin-top:16px;color:var(--muted);font-size:11px}
+
+  .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:50px}
+  .tile{background:var(--card);border:1px solid var(--line);padding:22px;min-height:118px}
+  .tile .cap{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+  .tile .val{font-size:27px;font-weight:600;margin-top:14px;letter-spacing:-.5px}
+  .tile .val.ok{color:var(--ok)}
+  .tile .val.danger{color:var(--danger)}
+
+  .section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:26px;flex-wrap:wrap}
+  .line{height:1px;background:var(--line);border:0;margin:0}
+
+  /* Mock de la interfaz */
+  .mock{border:1px solid var(--line);background:var(--side);overflow:hidden}
+  .mock-bar{height:34px;background:var(--side);border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 14px;gap:8px;color:var(--muted);font-size:11px}
+  .dot{width:8px;height:8px;border-radius:50%;background:#25252d}
+  .mock-body{display:flex;min-height:390px}
+  .mock-side{width:132px;flex:none;background:var(--side);border-right:1px solid var(--line);padding:10px 6px}
+  .mock-side i{display:block;padding:7px 9px;font-style:normal;font-size:11px;color:var(--muted)}
+  .mock-side i.on{background:var(--card2);color:var(--text)}
+  .mock-main{flex:1;padding:20px 22px;background:var(--bg);min-width:0}
+  .mock-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:18px;flex-wrap:wrap}
+  .mock-h b{font-size:16px;font-weight:600}
+  .mock-h small{display:block;color:var(--muted);font-size:11px;font-weight:400}
+  .mock-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px}
+  .mock-tile{background:var(--card);border:1px solid var(--line);padding:12px}
+  .mock-tile span{display:block;font-size:10px;color:var(--muted)}
+  .mock-tile b{display:block;font-size:18px;margin-top:6px}
+  .mock-list{border:1px solid var(--line);background:var(--row)}
+  .mock-row{display:flex;align-items:center;gap:10px;height:34px;padding:0 12px;border-bottom:1px solid #141419;font-size:11px}
+  .mock-row:last-child{border-bottom:0}
+  .mock-row:hover{background:var(--card2)}
+  .mock-row .c{width:13px;height:13px;border:1px solid #3a3a44;display:grid;place-items:center;font-size:10px;color:var(--bg);flex:none}
+  .mock-row .c.on{background:var(--text);border-color:var(--text)}
+  .mock-row .n{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mock-row .s{color:var(--muted);white-space:nowrap}
+  .mock-status{padding:8px 12px;border-top:1px solid var(--line);color:var(--ok);font-size:11px;background:var(--side)}
+  .btn-demo{height:30px;padding:0 12px;font-size:11px;background:var(--danger);color:var(--bg);border:0;font-weight:600}
+
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .card{background:var(--card);border:1px solid var(--line);padding:24px;min-height:190px;transition:border-color .15s,background .15s}
+  .card:hover{border-color:#303038;background:var(--card2)}
+  .card .ico{font-size:22px;color:var(--text);margin-bottom:16px;display:block}
+  .card p{color:var(--muted);font-size:13px;margin:0;line-height:1.6}
+  .tag{display:inline-block;font-size:10px;letter-spacing:.08em;text-transform:uppercase;padding:3px 7px;border:1px solid var(--line);color:var(--muted);margin-bottom:12px}
+  .tag.ok{color:var(--ok);border-color:#1d3a2a}
+  .tag.warn{color:var(--warn);border-color:#3a2d1d}
+  .tag.danger{color:var(--danger);border-color:#3d2222}
+
+  .cols{display:grid;grid-template-columns:1.2fr 1fr;gap:14px}
+  .panel{background:var(--card);border:1px solid var(--line);padding:28px}
+  .list{margin:0;padding:0;list-style:none}
+  .list li{padding:11px 0;border-bottom:1px solid var(--line);color:var(--muted);font-size:13px;display:flex;gap:12px;align-items:flex-start}
+  .list li:last-child{border-bottom:0}
+  .list li b{color:var(--text);font-weight:600}
+  .list li .k{color:var(--ok);flex:none}
+
+  .dl{background:var(--card);border:1px solid var(--line);padding:36px}
+  .dl-top{display:flex;justify-content:space-between;gap:20px;align-items:flex-start;flex-wrap:wrap;margin-bottom:28px}
+  .dl-name{font-size:22px;font-weight:600;letter-spacing:-.4px}
+  .dl-meta{color:var(--muted);font-size:12px;margin-top:6px}
+  .kv{border-top:1px solid var(--line);padding-top:20px;margin-top:22px;display:grid;grid-template-columns:repeat(2,1fr);gap:18px 30px;font-size:12px}
+  .kv span{display:block;color:var(--muted);margin-bottom:4px}
+  .kv code{font-family:Consolas,monospace;font-size:11px;color:var(--text);word-break:break-all}
+  .steps{counter-reset:s;margin:0;padding:0;list-style:none}
+  .steps li{counter-increment:s;position:relative;padding:8px 0 8px 32px;color:var(--muted);font-size:13px}
+  .steps li:before{content:counter(s);position:absolute;left:0;top:8px;width:20px;height:20px;background:var(--card2);border:1px solid var(--line);color:var(--text);font-size:11px;display:grid;place-items:center}
+  .note{border-left:2px solid var(--warn);background:#120f0a;padding:14px 18px;color:var(--muted);font-size:12px;margin-top:22px}
+  .note b{color:var(--warn)}
+
+  footer{border-top:1px solid var(--line);padding:28px 44px;color:var(--muted);font-size:12px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+  /* Modal de confirmación, calcado al de la app */
+  .overlay{position:fixed;inset:0;background:rgba(0,0,0,.78);display:none;place-items:center;z-index:50;padding:20px}
+  .overlay.show{display:grid}
+  .modal{width:100%;max-width:480px;background:var(--card);border:1px solid var(--line)}
+  .modal-bar{height:4px;background:var(--danger)}
+  .modal-in{padding:26px}
+  .modal h3{font-size:17px;margin:0 0 12px}
+  .modal p{color:var(--muted);font-size:13px;margin:0 0 24px}
+  .modal .actions{justify-content:flex-end}
+
+  @media(max-width:900px){
+    :root{--side-w:56px}
+    body:not(.expanded) .logo-txt,body:not(.expanded) .nav a span.l,body:not(.expanded) .side-foot span{display:none}
+    body:not(.expanded) .nav a{justify-content:center;padding:0}
+    .tiles,.grid,.compare-grid{grid-template-columns:repeat(2,1fr)}
+    .cols{grid-template-columns:1fr}
+  }
+  @media(max-width:620px){
+    .wrap{margin-left:0}
+    .side{transform:translateX(-100%);transition:transform .22s ease}
+    .side.expanded-m{transform:translateX(0)}
+    .topbar{padding:0 20px}
+    main{padding:36px 20px 70px}
+    .tiles,.grid,.cols,.dl-top,.kv,.compare-grid{grid-template-columns:1fr}
+    .hero-download{padding:22px 14px}.hero-links{flex-wrap:wrap;gap:12px}
+    .mock-side{display:none}
+    footer{padding:22px 20px}
+  }
+</style>
+</head>
+<body>
+
+<aside class="side" id="side">
+  <div class="side-head">
+    <div class="logo-mark"><span class="brand-ico"></span></div>
+    <div class="logo-txt">STRANGE OPTI</div>
+    <button class="toggle" id="toggle" title="Retraer / desplegar menú (Ctrl+B)" aria-label="Retraer menú">‹</button>
+  </div>
+  <nav class="nav">
+    <a href="#inicio" class="active"><span class="g">◈</span><span class="l">Inicio</span></a>
+    <a href="#vista"><span class="g">▤</span><span class="l">Vista previa</span></a>
+    <a href="#comparativa"><span class="g">⇄</span><span class="l">Antes / después</span></a>
+    <a href="#funciones"><span class="g">▦</span><span class="l">Funciones</span></a>
+    <a href="#nuevo"><span class="g">✦</span><span class="l">Lo nuevo</span></a>
+    <a href="#seguridad"><span class="g">⚙</span><span class="l">Seguridad</span></a>
+    <a href="#descargar"><span class="g">⬇</span><span class="l">Descargar</span></a>
+  </nav>
+  <div class="side-foot"><span>OLED EDITION · WINDOWS</span></div>
+</aside>
+
+<div class="wrap">
+  <div class="topbar">
+    <span class="brand-ico sm"></span>
+    <div class="crumb"><b>STRANGE OPTI</b> &nbsp;/&nbsp; Inicio</div>
+    <div class="spacer"></div>
+    <a class="btn btn-primary btn-sm" href="#descargar">⬇ Descargar</a>
+  </div>
+
+  <main>
+    <section id="inicio">
+      <p class="eyebrow">Portable · sin instalador · sin conexión · sin telemetría</p>
+      <div class="hero-brand"><span class="brand-ico lg"></span><h1>STRANGE OPTI</h1></div>
+      <p class="lead">Optimizador portable para Windows con estética negra tipo OLED. Revisá espacio, apps, RAM y temperaturas desde una interfaz clara; las acciones de limpieza muestran qué tocarán antes de confirmar.</p>
+      <div class="hero-download">
+        <div class="download-kicker">DESCARGA DIRECTA · VERSIÓN ACTUAL</div>
+        <a class="btn btn-primary btn-download" href="Strange-Opti-portable.zip" download="Strange-Opti-portable.zip">↓ Descargar Strange Opti (.ZIP)</a>
+        <div class="download-alt">Windows · portable · incluye EXE y guía&nbsp; · &nbsp;<a href="Strange-Opti.exe" download="Strange-Opti.exe">¿Querés solo el ejecutable? Bajá el .EXE</a></div>
+        <div class="hero-links"><a href="#vista">Ver la interfaz</a><a href="#comparativa">Antes / después</a><a href="#seguridad">Seguridad</a></div>
+      </div>
+
+      <div class="tiles">
+        <div class="tile"><div class="cap">Herramientas</div><div class="val">8 vistas</div></div>
+        <div class="tile"><div class="cap">ZIP portable</div><div class="val">77,6 KB</div></div>
+        <div class="tile"><div class="cap">Telemetría</div><div class="val ok">0</div></div>
+        <div class="tile"><div class="cap">Limpieza</div><div class="val ok">Con revisión</div></div>
+      </div>
+    </section>
+
+    <section id="vista">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Interfaz</p>
+          <h2>Negro puro, aire y cero azul</h2>
+          <p class="sub">Menú lateral retraíble con flecha (<code>‹</code> / <code>›</code>, o <code>Ctrl+B</code>), filas amplias y selección dibujada a mano. Probá el botón de abajo.</p>
+        </div>
+      </div>
+
+      <div class="mock">
+        <div class="mock-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span>&nbsp;&nbsp;STRANGE OPTI — Limpieza</div>
+        <div class="mock-body">
+          <div class="mock-side">
+            <i>◈ &nbsp;Resumen</i>
+            <i class="on">▤ &nbsp;Limpieza</i>
+            <i>▦ &nbsp;Apps</i>
+            <i>⚙ &nbsp;Optimizar</i>
+            <i>◫ &nbsp;Espacio</i>
+            <i>◇ &nbsp;Gaming</i>
+            <i>≡ &nbsp;Registro</i>
+            <i>✦ &nbsp;Consejos</i>
+          </div>
+          <div class="mock-main">
+            <div class="mock-h">
+              <div><b>Limpieza</b><small>Analizá primero qué se puede borrar; nada se elimina sin tu confirmación</small></div>
+              <button class="btn-demo" id="demoBtn">Ver confirmación</button>
+            </div>
+            <div class="mock-tiles">
+              <div class="mock-tile"><span>Espacio calculado</span><b>Ejemplo</b></div>
+              <div class="mock-tile"><span>Selección</span><b>Revisable</b></div>
+              <div class="mock-tile"><span>Estado</span><b style="color:var(--ok)">Vista previa</b></div>
+            </div>
+            <div class="mock-list">
+              <div class="mock-row"><span class="c on">✓</span><span class="n">Temporales de Windows</span><span class="s">Analizar</span></div>
+              <div class="mock-row"><span class="c on">✓</span><span class="n">Caché de navegadores</span><span class="s">Analizar</span></div>
+              <div class="mock-row"><span class="c on">✓</span><span class="n">Caché DirectX (dxcache)</span><span class="s">Analizar</span></div>
+              <div class="mock-row"><span class="c"></span><span class="n">Papelera de reciclaje</span><span class="s">Opcional</span></div>
+              <div class="mock-row"><span class="c"></span><span class="n">Prefetch</span><span class="s">Opcional</span></div>
+            </div>
+            <div class="mock-status" id="demoStatus">Vista ilustrativa · las cantidades reales dependen del análisis de cada PC.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="comparativa">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Ejemplo visual</p>
+          <h2>Antes y después de revisar</h2>
+          <p class="sub">La diferencia es tener la información y las acciones ordenadas antes de decidir. No es una medición de velocidad ni promete FPS extra.</p>
+        </div>
+      </div>
+      <div class="compare-grid">
+        <div class="compare-card">
+          <div class="compare-label"><span>Antes</span><span class="compare-state">Ejemplo</span></div>
+          <div class="compare-line"><span class="symbol">?</span><span>No está claro qué caché se puede limpiar</span></div>
+          <div class="compare-line"><span class="symbol">…</span><span>Las apps al inicio quedan sin revisar</span></div>
+          <div class="compare-line"><span class="symbol">—</span><span>Temperaturas y consumo están dispersos</span></div>
+          <div class="compare-foot">Un escenario ilustrativo, no un diagnóstico de tu equipo.</div>
+        </div>
+        <div class="compare-card after">
+          <div class="compare-label"><span>Con Strange Opti</span><span class="compare-state">Flujo de la app</span></div>
+          <div class="compare-line"><span class="symbol">✓</span><span>Analizá tamaños y seleccioná destinos</span></div>
+          <div class="compare-line"><span class="symbol">✓</span><span>Revisá procesos antes de actuar sobre ellos</span></div>
+          <div class="compare-line"><span class="symbol">✓</span><span>Consultá sensores AMD compatibles y memoria</span></div>
+          <div class="compare-foot">La app muestra los datos disponibles y pide confirmación para limpiar.</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="funciones">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Qué incluye</p>
+          <h2>Ocho herramientas en un solo exe</h2>
+        </div>
+      </div>
+      <div class="grid">
+        <div class="card"><span class="ico">◈</span><h3>Resumen</h3><p>CPU, RAM, GPU y discos; espacio recuperable y acceso directo a «Borrar todo lo recomendado».</p></div>
+        <div class="card"><span class="ico">▤</span><h3>Limpieza</h3><p>Cachés del sistema, navegadores, DirectX y Office. Análisis previo y borrado de recomendados en un clic.</p></div>
+        <div class="card"><span class="ico">▦</span><h3>Apps por defecto</h3><p>Bloatware de Windows y apps de terceros, con búsqueda, filtros y componentes esenciales protegidos.</p></div>
+        <div class="card"><span class="ico">⚙</span><h3>Optimizar</h3><p>Perfiles Mínima / Media / Máxima, anuncios, telemetría, inicio, hibernación, DNS, DISM y programas al arrancar.</p></div>
+        <div class="card"><span class="ico">◫</span><h3>Analizar espacio</h3><p>Solo lectura: carpetas grandes y archivos mayores a 200 MB para saber dónde se va el disco.</p></div>
+        <div class="card"><span class="ico">◇</span><h3>Gaming</h3><p>Componentes, temperaturas AMD compatibles, consejos térmicos, referencias por juego, procesos de fondo y monitor flotante.</p></div>
+        <div class="card"><span class="ico">≡</span><h3>Registro</h3><p>Historial de acciones, gráfica de espacio liberado, exportación de informe y reversión de ajustes.</p></div>
+        <div class="card"><span class="ico">✦</span><h3>Consejos +100</h3><p>120 recomendaciones en 10 temas, con búsqueda en vivo y detalle al abrir cada fila.</p></div>
+      </div>
+    </section>
+
+    <section id="nuevo">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Última versión</p>
+          <h2>Lo nuevo y lo arreglado</h2>
+        </div>
+      </div>
+      <div class="cols">
+        <div class="panel">
+          <span class="tag ok">Nuevo</span>
+          <ul class="list">
+            <li><span class="k">+</span><span><b>Borrar todo lo recomendado</b> en Resumen: vista previa + confirmación, limpia cachés recomendadas y desinstala las apps recomendadas ya analizadas.</span></li>
+            <li><span class="k">+</span><span><b>Borrar recomendados / recomendadas</b> directo en Limpieza y en Apps.</span></li>
+            <li><span class="k">+</span><span>Nuevos destinos: <b>caché DirectX</b> y <b>archivos temporales de Office</b>.</span></li>
+            <li><span class="k">+</span><span>Perfiles <b>Mínima / Media / Máxima</b> en Optimizar con vista previa antes de aplicar.</span></li>
+            <li><span class="k">+</span><span>Selección de apps haciendo clic en la fila y glyphs por app.</span></li>
+            <li><span class="k">+</span><span>Lectura de temperaturas AMD por PMLog, actualización periódica y panel visual de componentes.</span></li>
+            <li><span class="k">+</span><span>Centro con 120 recomendaciones buscables en 10 temas.</span></li>
+          </ul>
+        </div>
+        <div class="panel">
+          <span class="tag">Arreglado</span>
+          <ul class="list">
+            <li><span class="k">✓</span><span><b>Bug del hover</b>: pasar el mouse sobre las apps ya no borra ni tapa la información de las filas.</span></li>
+            <li><span class="k">✓</span><span><b>Solapamiento del menú lateral</b>: el contenido ahora arranca justo después de la barra lateral, sin perder la primera columna.</span></li>
+            <li><span class="k">✓</span><span><b>Marcar recomendados</b> en Limpieza ahora marca solo los destinos seguros, no todos.</span></li>
+            <li><span class="k">✓</span><span>Texto y botones sin recortes a tamaño mínimo (1000×640).</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="seguridad">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Seguridad</p>
+          <h2>No borra nada a ciegas</h2>
+        </div>
+      </div>
+      <div class="grid" style="grid-template-columns:repeat(3,1fr)">
+        <div class="card"><span class="tag ok">Análisis</span><h3>Primero mirá, después decidí</h3><p>Cada acción muestra qué se encontró y cuánto ocupa antes de pedirte confirmación. Nunca se elimina sin tu OK.</p></div>
+        <div class="card"><span class="tag warn">Protección</span><h3>Componentes intocables</h3><p>Los paquetes esenciales de Windows están protegidos y no se siguen enlaces de reparación (reparse points).</p></div>
+        <div class="card"><span class="tag ok">Reversible</span><h3>Backup de ajustes</h3><p>Los cambios de registro, inicio y hibernación se guardan en <code>%LOCALAPPDATA%\StrangeOpti\backup.json</code> y se restauran con «Revertir ajustes».</p></div>
+      </div>
+    </section>
+
+    <section id="descargar">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Descarga</p>
+          <h2>Listo para usar</h2>
+          <p class="sub">Elegí el ZIP portable con la guía o bajá únicamente el ejecutable. Los dos archivos están incluidos junto a esta página y apuntan a la versión actual del proyecto.</p>
+        </div>
+      </div>
+      <div class="dl">
+        <div class="dl-top">
+          <div>
+            <div class="dl-name">Strange Opti portable.zip</div>
+            <div class="dl-meta">Incluye <b>Strange Opti S.exe</b> y <b>LEEME.md</b> · 77.562 bytes · Windows x64</div>
+          </div>
+          <a class="btn btn-primary" href="Strange-Opti-portable.zip" download="Strange-Opti-portable.zip">⬇ Descargar ZIP portable</a>
+        </div>
+        <div style="margin-top:14px;font-size:12px;color:var(--muted)">También podés descargar solamente el ejecutable: <a href="Strange-Opti.exe" download="Strange-Opti.exe" style="color:var(--text);text-decoration:underline">Strange-Opti.exe · 203.776 bytes</a>.</div>
+        <hr class="line">
+        <ol class="steps" style="margin-top:22px">
+          <li>Bajá el ZIP y extraelo en una carpeta que puedas encontrar.</li>
+          <li>Abrí <b>Strange Opti S.exe</b>. Si elegiste el EXE individual, podés abrirlo directamente.</li>
+          <li>Si Windows muestra «¿Querés permitir que este archivo realice cambios?», elegí <b>Sí</b> para usar las funciones de limpieza profunda.</li>
+          <li>En el aviso de SmartScreen (al no estar firmado digitalmente): <b>Más información → Ejecutar de todos modos</b>.</li>
+        </ol>
+        <div class="kv">
+          <div><span>ZIP incluido</span><code>Strange Opti portable.zip · 77.562 bytes</code></div>
+          <div><span>Ejecutable incluido</span><code>Strange Opti S.exe · 203.776 bytes</code></div>
+          <div><span>SHA-256 del ZIP</span><code>7AD79DB36FB4DDEF9B17B7CD0D7F9A9F354AEB76F2B39B77E1FAE267019DDD38</code></div>
+          <div><span>SHA-256 del EXE</span><code>A7C8321440364FEF61C7FB49871577AC925C5FD00A76210646BA484D9E6E9CB3</code></div>
+          <div><span>Datos locales</span><code>%LOCALAPPDATA%\StrangeOpti\</code></div>
+        </div>
+        <div class="note"><b>Aviso:</b> el ejecutable no tiene firma digital (está compilado en casa con .NET Framework). Windows puede mostrar una advertencia de seguridad; es normal en apps sin firmar. El código fuente <code>StrangeOpti.cs</code> está disponible en la carpeta del proyecto.</div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>◈ STRANGE OPTI · OLED EDITION</span>
+    <span>Hecho para Windows · sin telemetría · Ctrl+B retrae el menú</span>
+  </footer>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <div class="modal-bar"></div>
+    <div class="modal-in">
+      <h3>Esto es solo una demostración</h3>
+      <p>En la app real, este botón te muestra primero la lista de cachés y apps recomendadas y te pide confirmación antes de borrar cualquier cosa. Acá no se toca ningún archivo 😉</p>
+      <div class="actions">
+        <button class="btn btn-ghost" id="demoCancel">Cancelar</button>
+        <button class="btn btn-danger" id="demoOk">Sí, continuar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var body=document.body, toggle=document.getElementById('toggle'), side=document.getElementById('side');
+  function setCollapsed(c){ body.classList.toggle('collapsed',c); toggle.textContent=c?'›':'‹'; }
+  toggle.addEventListener('click',function(){ setCollapsed(!body.classList.contains('collapsed')); });
+  document.addEventListener('keydown',function(e){
+    if(e.ctrlKey && !e.altKey && (e.key==='b'||e.key==='B')){ e.preventDefault(); setCollapsed(!body.classList.contains('collapsed')); }
+    if(e.key==='Escape'){ document.getElementById('overlay').classList.remove('show'); }
+  });
+  var links=document.querySelectorAll('.nav a');
+  for(var i=0;i<links.length;i++) links[i].addEventListener('click',function(){
+    for(var j=0;j<links.length;j++) links[j].classList.remove('active');
+    this.classList.add('active');
+    if(window.innerWidth<=620) side.classList.remove('expanded-m');
+  });
+  var ov=document.getElementById('overlay'), status=document.getElementById('demoStatus');
+  document.getElementById('demoBtn').addEventListener('click',function(){ ov.classList.add('show'); });
+  document.getElementById('demoCancel').addEventListener('click',function(){ ov.classList.remove('show'); status.textContent='Cancelado · no se borró nada.'; });
+  document.getElementById('demoOk').addEventListener('click',function(){ ov.classList.remove('show'); status.textContent='Demo confirmada · en la app recién ahí empezaría el análisis y la limpieza.'; });
+  ov.addEventListener('click',function(e){ if(e.target===ov) ov.classList.remove('show'); });
+})();
+</script>
+</body>
+</html>
