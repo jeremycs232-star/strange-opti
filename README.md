@@ -7,7 +7,7 @@
   &nbsp;·&nbsp;
   <a href="https://github.com/jeremycs232-star/strange-opti/issues"><strong>🐛 Reportar un problema</strong></a>
   <br><br>
-  <img src="https://img.shields.io/badge/versi%C3%B3n-1.3.1-15191f?style=flat-square" alt="Versión 1.3.1">
+  <img src="https://img.shields.io/badge/versi%C3%B3n-1.3.2-15191f?style=flat-square" alt="Versión 1.3.2">
   <img src="https://img.shields.io/badge/plataforma-Windows%2010%20%2F%2011-15191f?style=flat-square&logo=windows&logoColor=white" alt="Windows 10 y 11">
   <img src="https://img.shields.io/badge/portable-sin%20instalador-15191f?style=flat-square" alt="Portable">
 </div>
@@ -54,6 +54,10 @@ Algunas tareas de mantenimiento profundo necesitan permisos de administrador. Lo
 Las optimizaciones no garantizan un aumento de FPS: el resultado depende del equipo, las apps abiertas, el juego y sus ajustes.
 
 ## Historial breve
+
+### 1.3.2
+
+- Corrección del error de arranque de la 1.3.1: el análisis inicial de CPU espera a que la interfaz esté inicializada.
 
 ### 1.3.1
 
