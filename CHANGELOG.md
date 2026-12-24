@@ -1,5 +1,9 @@
 # Cambios
 
+## v1.3.2
+
+- Corrección del error al iniciar: el primer análisis de CPU ya no corre antes de construir la interfaz.
+
 ## v1.3.1
 
 - Barra gráfica animada compartida por las tareas largas de la aplicación.
