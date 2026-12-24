@@ -3,7 +3,7 @@
 Gestor minimalista OLED de limpieza, bloatware y optimización para Windows 11.
 **Un solo ejecutable, sin instalador, sin conexión y sin telemetría.**
 
-Versión **1.3.1**.
+Versión **1.3.2**.
 
 ## Uso
 
@@ -28,6 +28,7 @@ En **Optimizar**, Mínima, Media y Máxima muestran una vista previa conjunta de
 - **Recortar RAM de fondo** muestra los procesos que va a tocar y pide confirmación. Intenta recortar los working sets de procesos de usuario que no tienen ventana visible y omite procesos esenciales de Windows. No cierra apps ni garantiza más memoria libre o FPS; Windows puede volver a cargar esas páginas y provocar una pausa. El resultado queda en el Registro.
 - **CPU** grafica el uso total del procesador y muestra apps de fondo por CPU/RAM. Toma una muestra corta y excluye servicios críticos de Windows. Máxima lista posibles candidatas y requiere confirmación antes de cerrarlas. Guardá tu trabajo antes de cerrar cualquier app.
 - Todas las tareas largas usan la misma barra de carga animada de la ventana, así se ve el progreso mientras se analizan apps, discos o ajustes.
+- El primer análisis de CPU ahora espera hasta que la interfaz y el indicador global estén inicializados; ya no bloquea el arranque.
 - **Recortar marcados** actúa solo sobre procesos que marques. **Cerrar marcados** finaliza esos procesos después de mostrar sus nombres y pedir confirmación; guardá el trabajo antes, porque una app puede tener datos sin guardar.
 - **Temperaturas** se actualiza automáticamente cada 5 segundos mientras estás en Gaming. Al tocar «Leer sensores» abre MSI Afterburner si está instalado para intentar leer también la temperatura CPU. Lee los sensores publicados por Afterburner, AMD ADL/PMLog y proveedores WMI locales. Si GPU aparece pero CPU no, activá «CPU temperature» en la pestaña Monitoring de Afterburner. CPU y ACPI solo se muestran cuando el equipo publica esos sensores; una zona ACPI nunca se presenta como temperatura exacta del procesador.
 - **OSD en juego** usa el OSD compartido de RTSS. Al activarlo intenta abrir RTSS y MSI Afterburner si están instalados; muestra FPS reales cuando RTSS detecta el juego y expone el contador. Si RTSS no responde, STRANGE OPTI abre un monitor flotante de Windows con las temperaturas disponibles. Ese respaldo no muestra FPS y puede no aparecer sobre pantalla completa exclusiva. Algunos juegos o anticheats bloquean overlays.
